@@ -28,6 +28,7 @@ import GrowChart from './GrowChart.astro';
 import GoalMeter from './GoalMeter.astro';
 import MemoryGame from './MemoryGame.astro';
 import ShuffleCards from './ShuffleCards.astro';
+import RecipeTool from './RecipeTool.astro';
 
 import { getCopy, type PageId } from '../copy';
 import { localizePath, useTranslations } from '../i18n/utils';
@@ -314,6 +315,12 @@ const formLinks = [
           </Reveal>
         )}
 
+        {/* The working Recipe AI tool. See RecipeTool.astro and
+            src/pages/api/recipes.ts. */}
+        {page === 'recipe-ai' && s.id === 'tool' && (
+          <RecipeTool crops={[...gameCrops]} locale={locale} />
+        )}
+
         {/* The shuffling deck. Lives on the recipes page because that is what
             it is about, and its escape hatch points at the top of this same
             page where the "in development" status is stated. */}
@@ -330,7 +337,7 @@ const formLinks = [
             pendingBody={t('shuffle.pendingBody')}
             closeLabel={t('shuffle.close')}
             altLabel={t('shuffle.alt')}
-            altHref={`${localizePath('/recipe-ai', locale)}#status`}
+            altHref={`${localizePath('/recipe-ai', locale)}#tool`}
           />
         )}
 

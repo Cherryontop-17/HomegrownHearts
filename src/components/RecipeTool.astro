@@ -1,0 +1,486 @@
+---
+/**
+ * The Recipe AI tool: tick the herbs in your bag, get ways to cook them.
+ *
+ * Talks to POST /api/recipes/ (src/pages/api/recipes.ts). No account, no
+ * sign-in, nothing stored about the reader — the only inputs are which herbs
+ * are ticked, a time preference, and the page language.
+ *
+ * ── Rules this component holds ────────────────────────────────────────────
+ * COMPLIANCE Rule 1: keyed to the bag, never the reader. There is no free-text
+ * field, and there must not be one — see src/server/recipe/types.ts for why
+ * that is also what keeps the tool free to run.
+ *
+ * `disclaimer` renders unconditionally, above the results, every time. Do not
+ * add a prop to hide it.
+ *
+ * Honesty: every result set is labelled with where it came from — the AI, or
+ * our own kitchen notes when the AI is unavailable. A fallback never passes
+ * itself off as AI output.
+ *
+ * Results are built with textContent, never innerHTML. The text is model
+ * output; it is treated as untrusted even after the server-side guard.
+ */
+
+import Icon from './Icon.astro';
+import Button from './Button.astro';
+import { CROPS } from '../crops';
+import type { IconName } from '../icons';
+import { useTranslations } from '../i18n/utils';
+import type { Locale } from '../config';
+
+interface Props {
+  /** Translated crop names, joined to src/crops.ts by `key`. */
+  crops: { key?: string; title: string }[];
+  locale: Locale;
+  class?: string;
+}
+
+const { crops, locale, class: className }: Props = Astro.props;
+const t = useTranslations(locale);
+
+const nameOf = new Map(crops.map((c) => [c.key, c.title]));
+const herbs = CROPS.map((c) => ({
+  id: c.id,
+  icon: c.icon as IconName,
+  name: nameOf.get(c.id) ?? c.id,
+}));
+
+/** Everything the client script needs, in one attribute. */
+const config = JSON.stringify({
+  locale,
+  names: Object.fromEntries(herbs.map((h) => [h.id, h.name])),
+  text: {
+    loading: t('recipe.loading'),
+    pickOne: t('recipe.pickOne'),
+    minutes: t('recipe.minutes'),
+    uses: t('recipe.uses'),
+    ingredients: t('recipe.ingredients'),
+    steps: t('recipe.steps'),
+    tip: t('recipe.tip'),
+    sourceAi: t('recipe.sourceAi'),
+    sourceKitchen: t('recipe.sourceKitchen'),
+    rateLimited: t('recipe.rateLimited'),
+    error: t('recipe.error'),
+  },
+});
+---
+
+<div class:list={['recipe-tool', className]} data-recipe-tool data-config={config}>
+  <form class="recipe-tool__form" data-recipe-form novalidate>
+    <fieldset class="recipe-tool__group">
+      <legend class="recipe-tool__legend">
+        {t('recipe.herbsLegend')}
+        <span class="recipe-tool__hint">{t('recipe.herbsHint')}</span>
+      </legend>
+      <div class="recipe-tool__chips">
+        {
+          herbs.map((h) => (
+            <label class="chip">
+              <input type="checkbox" name="herb" value={h.id} class="chip__input" />
+              <span class="chip__face">
+                <Icon name={h.icon} size={20} />
+                <span>{h.name}</span>
+              </span>
+            </label>
+          ))
+        }
+      </div>
+    </fieldset>
+
+    <fieldset class="recipe-tool__group">
+      <legend class="recipe-tool__legend">{t('recipe.timeLegend')}</legend>
+      <div class="recipe-tool__chips">
+        <label class="chip">
+          <input type="radio" name="time" value="any" class="chip__input" checked />
+          <span class="chip__face">{t('recipe.timeAny')}</span>
+        </label>
+        <label class="chip">
+          <input type="radio" name="time" value="quick" class="chip__input" />
+          <span class="chip__face">{t('recipe.timeQuick')}</span>
+        </label>
+      </div>
+    </fieldset>
+
+    <div class="recipe-tool__actions">
+      <Button
+        type="submit"
+        variant="primary"
+        size="lg"
+        class="recipe-tool__submit"
+        data-recipe-submit
+      >
+        {t('recipe.submit')}
+      </Button>
+      <span data-recipe-again-wrap hidden>
+        <Button type="button" variant="secondary" data-recipe-again>
+          {t('recipe.again')}
+        </Button>
+      </span>
+    </div>
+  </form>
+
+  <p class="recipe-tool__disclaimer">{t('recipe.disclaimer')}</p>
+
+  <p class="recipe-tool__status" data-recipe-status role="status" aria-live="polite"></p>
+
+  <div class="recipe-tool__results" data-recipe-results></div>
+</div>
+
+<style>
+  .recipe-tool {
+    margin-top: var(--spacing-block);
+    display: grid;
+    gap: 1.5rem;
+  }
+
+  .recipe-tool__form {
+    display: grid;
+    gap: 1.75rem;
+    padding: clamp(1.25rem, 4vw, 2rem);
+    background: var(--color-card);
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-soft);
+  }
+
+  .recipe-tool__group {
+    border: 0;
+    margin: 0;
+    padding: 0;
+    min-width: 0;
+  }
+
+  .recipe-tool__legend {
+    padding: 0;
+    margin-bottom: 0.875rem;
+    font-family: var(--font-display);
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: var(--color-ink);
+  }
+
+  .recipe-tool__hint {
+    display: block;
+    margin-top: 0.25rem;
+    font-family: var(--font-body);
+    font-size: var(--text-small);
+    font-weight: 400;
+    color: var(--color-ink-muted);
+  }
+
+  .recipe-tool__chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.625rem;
+  }
+
+  /* The real input stays in the accessibility tree and takes focus; the face
+     is what is seen. */
+  .chip {
+    position: relative;
+    cursor: pointer;
+  }
+
+  .chip__input {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    margin: 0;
+    cursor: pointer;
+  }
+
+  .chip__face {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 44px;
+    padding: 0.5rem 1rem;
+    border: 1px solid var(--color-line-strong);
+    border-radius: var(--radius-pill);
+    background: var(--color-cream);
+    color: var(--color-ink);
+    font-size: var(--text-small);
+    font-weight: 600;
+    transition:
+      background-color var(--duration-fast) var(--ease-out-soft),
+      border-color var(--duration-fast) var(--ease-out-soft),
+      color var(--duration-fast) var(--ease-out-soft);
+  }
+
+  .chip:hover .chip__face {
+    border-color: var(--color-garden);
+  }
+
+  .chip__input:checked + .chip__face {
+    background: var(--color-garden);
+    border-color: var(--color-garden);
+    color: var(--color-ink-inverse);
+  }
+
+  .chip__input:focus-visible + .chip__face {
+    outline: 3px solid var(--color-garden);
+    outline-offset: 3px;
+  }
+
+  .recipe-tool__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    align-items: center;
+  }
+
+  .recipe-tool__actions :global([hidden]) {
+    display: none;
+  }
+
+  .recipe-tool__actions :global([aria-busy='true']) {
+    opacity: 0.7;
+    cursor: progress;
+  }
+
+  .recipe-tool__disclaimer {
+    margin: 0;
+    font-size: var(--text-small);
+    color: var(--color-ink-muted);
+    max-width: var(--container-content);
+  }
+
+  .recipe-tool__status {
+    margin: 0;
+    font-weight: 600;
+    color: var(--color-ink);
+  }
+
+  .recipe-tool__status:empty {
+    display: none;
+  }
+
+  .recipe-tool__results {
+    display: grid;
+    gap: 1.25rem;
+  }
+
+  @media (min-width: 900px) {
+    .recipe-tool__results {
+      grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr));
+      align-items: start;
+    }
+  }
+
+  /* Recipe cards are built by the script, so they need :global. */
+  .recipe-tool__results :global(.recipe-card) {
+    padding: 1.5rem;
+    background: var(--color-card);
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-soft);
+    animation: recipe-in var(--duration-base) var(--ease-out-soft) both;
+  }
+
+  .recipe-tool__results :global(.recipe-card h3) {
+    margin: 0 0 0.5rem;
+    font-family: var(--font-display);
+    font-size: 1.375rem;
+    line-height: 1.25;
+    color: var(--color-clay);
+  }
+
+  .recipe-tool__results :global(.recipe-card__meta) {
+    margin: 0 0 1rem;
+    font-size: var(--text-small);
+    color: var(--color-ink-muted);
+  }
+
+  .recipe-tool__results :global(.recipe-card h4) {
+    margin: 1rem 0 0.375rem;
+    font-size: var(--text-eyebrow);
+    letter-spacing: var(--text-eyebrow--letter-spacing);
+    text-transform: uppercase;
+    color: var(--color-garden);
+  }
+
+  .recipe-tool__results :global(.recipe-card ul),
+  .recipe-tool__results :global(.recipe-card ol) {
+    margin: 0;
+    padding-left: 1.25rem;
+    display: grid;
+    gap: 0.375rem;
+    font-size: var(--text-small);
+  }
+
+  .recipe-tool__results :global(.recipe-card__tip) {
+    margin: 1rem 0 0;
+    padding: 0.75rem 1rem;
+    background: var(--color-harvest-tint);
+    border-radius: var(--radius-sm);
+    font-size: var(--text-small);
+  }
+
+  .recipe-tool__results :global(.recipe-tool__source) {
+    grid-column: 1 / -1;
+    margin: 0;
+    font-size: var(--text-small);
+    color: var(--color-ink-muted);
+  }
+
+  @keyframes recipe-in {
+    from {
+      opacity: 0;
+      transform: translateY(12px);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .recipe-tool__results :global(.recipe-card) {
+      animation: none;
+    }
+  }
+</style>
+
+<script>
+  interface Recipe {
+    title: string;
+    minutes: number;
+    herbs: string[];
+    ingredients: string[];
+    steps: string[];
+    tip?: string;
+  }
+
+  interface Config {
+    locale: string;
+    names: Record<string, string>;
+    text: Record<string, string>;
+  }
+
+  function el<K extends keyof HTMLElementTagNameMap>(
+    tag: K,
+    text?: string,
+    className?: string,
+  ): HTMLElementTagNameMap[K] {
+    const node = document.createElement(tag);
+    if (text !== undefined) node.textContent = text;
+    if (className) node.className = className;
+    return node;
+  }
+
+  function initRecipeTool() {
+    document.querySelectorAll<HTMLElement>('[data-recipe-tool]').forEach((root) => {
+      if (root.dataset.bound === 'true') return;
+      root.dataset.bound = 'true';
+
+      const cfg = JSON.parse(root.dataset.config ?? '{}') as Config;
+      const form = root.querySelector<HTMLFormElement>('[data-recipe-form]');
+      const submit = root.querySelector<HTMLButtonElement>('[data-recipe-submit]');
+      const again = root.querySelector<HTMLButtonElement>('[data-recipe-again]');
+      const againWrap = root.querySelector<HTMLElement>('[data-recipe-again-wrap]');
+      const status = root.querySelector<HTMLElement>('[data-recipe-status]');
+      const results = root.querySelector<HTMLElement>('[data-recipe-results]');
+      if (!form || !submit || !again || !status || !results) return;
+
+      let variant = 0;
+      let busy = false;
+
+      const selection = () => {
+        const data = new FormData(form);
+        return {
+          herbs: data.getAll('herb').map(String),
+          time: String(data.get('time') ?? 'any'),
+        };
+      };
+
+      const card = (r: Recipe) => {
+        const article = el('article', undefined, 'recipe-card');
+        article.append(el('h3', r.title));
+        const uses = r.herbs.map((h) => cfg.names[h] ?? h).join(', ');
+        article.append(
+          el(
+            'p',
+            `${cfg.text.minutes.replace('{n}', String(r.minutes))} · ${cfg.text.uses}: ${uses}`,
+            'recipe-card__meta',
+          ),
+        );
+
+        article.append(el('h4', cfg.text.ingredients));
+        const ul = el('ul');
+        r.ingredients.forEach((i) => ul.append(el('li', i)));
+        article.append(ul);
+
+        article.append(el('h4', cfg.text.steps));
+        const ol = el('ol');
+        r.steps.forEach((s) => ol.append(el('li', s)));
+        article.append(ol);
+
+        if (r.tip) article.append(el('p', `${cfg.text.tip}: ${r.tip}`, 'recipe-card__tip'));
+        return article;
+      };
+
+      const run = async () => {
+        if (busy) return;
+        const { herbs, time } = selection();
+        if (herbs.length === 0) {
+          status.textContent = cfg.text.pickOne;
+          return;
+        }
+
+        busy = true;
+        submit.setAttribute('aria-busy', 'true');
+        again.disabled = true;
+        status.textContent = cfg.text.loading;
+
+        try {
+          const res = await fetch('/api/recipes/', {
+            method: 'POST',
+            headers: { 'content-type': 'application/json' },
+            body: JSON.stringify({ herbs, time, locale: cfg.locale, variant }),
+          });
+
+          if (res.status === 429) {
+            status.textContent = cfg.text.rateLimited;
+            return;
+          }
+          if (!res.ok) throw new Error(String(res.status));
+
+          const data = (await res.json()) as { recipes: Recipe[]; source: 'ai' | 'kitchen' };
+          results.replaceChildren(
+            ...data.recipes.map(card),
+            el(
+              'p',
+              data.source === 'ai' ? cfg.text.sourceAi : cfg.text.sourceKitchen,
+              'recipe-tool__source',
+            ),
+          );
+          status.textContent = '';
+          againWrap?.removeAttribute('hidden');
+          results.querySelector('h3')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        } catch {
+          status.textContent = cfg.text.error;
+        } finally {
+          busy = false;
+          submit.removeAttribute('aria-busy');
+          again.disabled = false;
+        }
+      };
+
+      form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        variant = 0;
+        run();
+      });
+
+      again.addEventListener('click', () => {
+        variant += 1;
+        run();
+      });
+
+      // A new selection starts the "different ideas" cycle over.
+      form.addEventListener('change', () => {
+        variant = 0;
+      });
+    });
+  }
+
+  initRecipeTool();
+  document.addEventListener('astro:page-load', initRecipeTool);
+</script>

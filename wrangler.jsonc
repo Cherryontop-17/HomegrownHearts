@@ -16,4 +16,28 @@
   "observability": {
     "enabled": true,
   },
+
+  // ── Recipe AI (/api/recipes/) ───────────────────────────────────────────
+  //
+  // Both are on Cloudflare's free plan. See src/pages/api/recipes.ts.
+  //
+  // Per-IP rate limit: 10 requests a minute. Generous for a person tapping
+  // "different ideas", useless to a script. `period` must be 10 or 60.
+  "ratelimits": [
+    {
+      "name": "RECIPE_LIMITER",
+      "namespace_id": "1001",
+      "simple": { "limit": 10, "period": 60 },
+    },
+  ],
+
+  // Answer cache. Every distinct request is generated once and then served
+  // from here, which is what keeps Gemini usage inside the free tier. No `id`:
+  // wrangler creates the namespace on first deploy.
+  "kv_namespaces": [{ "binding": "RECIPE_CACHE" }],
+
+  // GEMINI_API_KEY is a secret, never written here:
+  //   production:  npx wrangler secret put GEMINI_API_KEY
+  //   local dev:   a line in .dev.vars (gitignored)
+  // GEMINI_MODEL is optional; see src/server/recipe/gemini.ts.
 }

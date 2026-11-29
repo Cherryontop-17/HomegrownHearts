@@ -28,3 +28,7 @@ pnpm-debug.log*
 # Ungraded photo sources. The graded output in src/assets/photos/ is what the
 # site uses and what is committed; these are inputs to `npm run photos`.
 photos-src/
+
+# Local Worker secrets (GEMINI_API_KEY). Never commit.
+.dev.vars*
+!.dev.vars.example

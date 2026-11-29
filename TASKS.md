@@ -144,10 +144,10 @@ bilingual site is itself a credibility signal to a clinic partner.
 
 ## Phase 7 — AI recipe tool _(blocked on Gate #1: clinic-approved produce list)_
 
-- [ ] **7.1** `DEV` `/recipes` UI — produce checkbox grid, time + difficulty filters
-- [ ] **7.2** `ARCH` Worker API route — Cloudflare Workers AI (free daily allocation) or Claude API via `wrangler secret`
-- [ ] **7.3** `SME` Hardcoded approved-ingredient allowlist + system prompt forbidding health claims
-- [ ] **7.4** `DEV` KV rate limiting + static fallback recipes for quota/outage
+- [x] **7.1** `DEV` `/recipe-ai` UI — herb checkbox grid + time filter ([`RecipeTool.astro`](src/components/RecipeTool.astro)). No sign-in, no free-text field. _Difficulty filter cut: every recipe is already constrained to basic equipment and pantry items._
+- [x] **7.2** `ARCH` Worker API route [`/api/recipes/`](src/pages/api/recipes.ts) — **Gemini API free tier**, key via `wrangler secret put GEMINI_API_KEY` (locally: `.dev.vars`)
+- [x] **7.3** `SME` Allowlist = `CROPS` ids; system prompt forbids health claims, teas/remedies, raw/unpasteurized/alcohol; [`guard.ts`](src/server/recipe/guard.ts) re-checks every AI recipe and drops any that slip
+- [x] **7.4** `DEV` Rate limiting (Workers Rate Limiting binding, 10/min/IP) + KV answer cache (bounds total Gemini calls) + bilingual [kitchen fallback set](src/content/recipes/fallback.ts) for no-key/quota/outage
 - [ ] **7.5** `DEV` QR code generation, print-tested at bag size
 
 ---

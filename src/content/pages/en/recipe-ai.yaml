@@ -1,9 +1,9 @@
 # Recipe AI — the tool behind the QR code on every bundle.
 #
-# ⚠️ This page describes something that DOES NOT EXIST YET, and it says so in
-# the first line. COMPLIANCE Rule 5 is about numbers, but its principle covers
-# capabilities too: a page describing a live feature that has not been built is
-# the same failure as an inflated impact number.
+# ⚠️ Status, stated exactly. The recipe tool WORKS (section `tool`). The QR tag
+# on the bag does NOT exist yet. COMPLIANCE Rule 5's principle covers
+# capabilities: keep those two facts separate, and do not let the page imply
+# the tag is live until it is.
 #
 # ⚠️ COMPLIANCE Rule 1 governs every word about what the tool returns. It is
 # keyed to the herbs in the bag and to nothing about the person holding
@@ -11,30 +11,37 @@
 # of src/components/SmartRecipe.astro and docs/CROPS.md before editing.
 
 title: Recipe AI
-description: The tool behind the QR code on every Homegrown Hearts bundle. It suggests ways to cook the herbs in the bag. Still in development.
+description: Tick the herbs in your Homegrown Hearts bundle and get simple ways to cook them. Free, and no sign-in.
 
 hero:
-  eyebrow: In development
-  title: Not built yet. Here is what it will do.
+  eyebrow: Beta
+  title: Got herbs? Get recipes.
   lead: >-
-    Every bundle will carry a tag you can scan. This page explains what happens
-    when you do, and it will stay marked as unfinished until the tool actually
-    works.
+    Tick what came in your bag and the tool suggests a few plain ways to cook
+    it. It is free, there is nothing to sign up for, and it never asks who
+    you are.
 
 sections:
-  - id: status
-    eyebrow: Where it stands
-    title: Come back later.
+  - id: tool
+    eyebrow: Try it
+    title: What can I make with this?
     body:
       - >-
-        We are building this after the garden, not before it. The first
-        deliveries matter more than the software attached to them, so the tag
-        system ships once there is produce going out to attach it to.
+        The only thing the tool knows is which herbs you tick. There is no box
+        to type into, and nothing about you is sent or saved.
+
+  - id: status
+    eyebrow: Where it stands
+    title: The recipes work. The bag tag is next.
+    body:
       - >-
-        Nothing on this page is live. There is no code to scan yet, and the
-        preview on the homepage is an illustration rather than a working tag.
+        The recipe tool above is live, and still new, so tell us if a
+        suggestion does not make sense.
+      - >-
+        The tag on the bag that opens this page is not built yet. Until it is,
+        the preview on the homepage is an illustration, not a code to scan.
     ctas:
-      - label: See how it will work
+      - label: See how the tag will work
         href: /#smart
         primary: true
       - label: Tell us what would help

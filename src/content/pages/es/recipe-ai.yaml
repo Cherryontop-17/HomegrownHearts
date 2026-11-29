@@ -1,40 +1,46 @@
 # Recetas con IA — la herramienta detrás del código QR de cada paquete.
 #
-# ⚠️ Esta página describe algo que TODAVÍA NO EXISTE, y lo dice en la primera
-# línea. La Regla 5 habla de cifras, pero su principio cubre también las
-# funciones: describir como viva una función que no está construida es el mismo
-# fallo que inflar una cifra de impacto.
+# ⚠️ El estado, dicho con exactitud. La herramienta de recetas FUNCIONA
+# (sección `tool`). La etiqueta QR de la bolsa TODAVÍA NO EXISTE. Mantenga esos
+# dos hechos separados (principio de la Regla 5).
 #
 # ⚠️ La Regla 1 manda en cada palabra sobre lo que devuelve la herramienta.
 # Responde a las hierbas de la bolsa y a nada sobre quien la recibe. Sin
 # nutrientes, sin «bueno para», sin personalizar por embarazo.
 
 title: Recetas con IA
-description: La herramienta detrás del código QR de cada paquete de Homegrown Hearts. Sugiere formas de cocinar las hierbas de la bolsa. Todavía en desarrollo.
+description: Marque las hierbas de su paquete de Homegrown Hearts y reciba formas sencillas de cocinarlas. Gratis y sin registrarse.
 
 hero:
-  eyebrow: En desarrollo
-  title: Todavía no está lista. Esto es lo que hará.
+  eyebrow: Beta
+  title: ¿Tiene hierbas? Aquí hay recetas.
   lead: >-
-    Cada paquete llevará una etiqueta que se puede escanear. Esta página explica
-    qué pasa cuando lo haga, y seguirá marcada como sin terminar hasta que la
-    herramienta funcione de verdad.
+    Marque lo que trajo su bolsa y la herramienta le sugiere algunas formas
+    sencillas de cocinarlo. Es gratis, no hay que registrarse y nunca le
+    pregunta quién es.
 
 sections:
-  - id: status
-    eyebrow: En qué punto está
-    title: Vuelva más adelante.
+  - id: tool
+    eyebrow: Pruébela
+    title: ¿Qué puedo preparar con esto?
     body:
       - >-
-        Estamos construyendo esto después del huerto, no antes. Las primeras
-        entregas importan más que el software que las acompaña, así que el
-        sistema de etiquetas sale cuando ya haya cosecha a la que pegarlas.
+        Lo único que sabe la herramienta es qué hierbas marca usted. No hay
+        dónde escribir, y no se envía ni se guarda nada sobre usted.
+
+  - id: status
+    eyebrow: En qué punto está
+    title: Las recetas ya funcionan. La etiqueta viene después.
+    body:
       - >-
-        Nada de esta página está activo. Todavía no hay ningún código que
-        escanear, y la vista previa de la página principal es una ilustración,
-        no una etiqueta funcional.
+        La herramienta de recetas de arriba ya está activa, y todavía es nueva,
+        así que avísenos si alguna sugerencia no tiene sentido.
+      - >-
+        La etiqueta de la bolsa que abre esta página todavía no está hecha.
+        Mientras tanto, la vista previa de la página principal es una
+        ilustración, no un código para escanear.
     ctas:
-      - label: Vea cómo funcionará
+      - label: Vea cómo funcionará la etiqueta
         href: /#smart
         primary: true
       - label: Díganos qué le serviría

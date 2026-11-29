@@ -242,9 +242,33 @@ const en = {
   'shuffle.resultEyebrow': 'The garden says',
   'shuffle.pending': 'IDK',
   'shuffle.pendingBody':
-    'We have not written this one up yet. The recipes land alongside the first deliveries, and this will fill in as they do.',
+    'The cards only pick the herb. For ways to cook it, tick it in Recipe AI at the top of this page.',
   'shuffle.close': 'Close',
   'shuffle.alt': 'Not feeling it? Try Recipe AI',
+
+  // Recipe AI tool (/recipe-ai/). The disclaimer is rendered unconditionally.
+  'recipe.herbsLegend': 'What is in your bag?',
+  'recipe.herbsHint': 'Pick one or more.',
+  'recipe.timeLegend': 'How much time do you have?',
+  'recipe.timeAny': 'Any amount',
+  'recipe.timeQuick': '20 minutes or less',
+  'recipe.submit': 'Get recipe ideas',
+  'recipe.loading': 'Finding recipes…',
+  'recipe.again': 'Show different ideas',
+  'recipe.pickOne': 'Pick at least one herb first.',
+  'recipe.minutes': '{n} min',
+  'recipe.uses': 'Uses',
+  'recipe.ingredients': 'You will need',
+  'recipe.steps': 'Steps',
+  'recipe.tip': 'Tip',
+  'recipe.sourceAi':
+    'Written by AI. Read each step before you start, and use your own judgment in the kitchen.',
+  'recipe.sourceKitchen':
+    'From our own kitchen notes. The AI is not available right now, so try again later for more ideas.',
+  'recipe.rateLimited': 'That is a lot of requests at once. Wait a minute and try again.',
+  'recipe.error': 'Something went wrong. Please try again.',
+  'recipe.disclaimer':
+    'Cooking ideas for the herbs in the bundle. This is not dietary or medical advice. For guidance on eating during pregnancy, ask your clinician.',
 
   // Errors
   'error.404.title': 'This page has not sprouted yet',
@@ -446,9 +470,32 @@ const es: Record<UIKey, string> = {
   'shuffle.resultEyebrow': 'El huerto dice',
   'shuffle.pending': 'NPI',
   'shuffle.pendingBody':
-    'Esta todavía no la hemos escrito. Las recetas llegan junto con las primeras entregas, y esto se irá llenando con ellas.',
+    'Las cartas solo eligen la hierba. Para ver cómo cocinarla, márquela en Recetas con IA al principio de esta página.',
   'shuffle.close': 'Cerrar',
   'shuffle.alt': '¿No le convence? Pruebe Recetas con IA',
+
+  'recipe.herbsLegend': '¿Qué trae su bolsa?',
+  'recipe.herbsHint': 'Elija una o más.',
+  'recipe.timeLegend': '¿Cuánto tiempo tiene?',
+  'recipe.timeAny': 'El que sea',
+  'recipe.timeQuick': '20 minutos o menos',
+  'recipe.submit': 'Ver ideas de recetas',
+  'recipe.loading': 'Buscando recetas…',
+  'recipe.again': 'Ver otras ideas',
+  'recipe.pickOne': 'Primero elija al menos una hierba.',
+  'recipe.minutes': '{n} min',
+  'recipe.uses': 'Usa',
+  'recipe.ingredients': 'Necesita',
+  'recipe.steps': 'Pasos',
+  'recipe.tip': 'Consejo',
+  'recipe.sourceAi':
+    'Escrito por IA. Lea cada paso antes de empezar y use su propio criterio en la cocina.',
+  'recipe.sourceKitchen':
+    'De nuestras propias notas de cocina. La IA no está disponible ahora; vuelva a intentarlo más tarde para ver más ideas.',
+  'recipe.rateLimited': 'Son muchas solicitudes seguidas. Espere un minuto y vuelva a intentarlo.',
+  'recipe.error': 'Algo salió mal. Por favor, inténtelo de nuevo.',
+  'recipe.disclaimer':
+    'Ideas para cocinar las hierbas del paquete. No es asesoría dietética ni médica. Para orientación sobre la alimentación durante el embarazo, consulte a su profesional clínico.',
 
   // Errores
   'error.404.title': 'Esta página todavía no ha germinado',
