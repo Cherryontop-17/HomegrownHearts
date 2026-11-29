@@ -333,11 +333,12 @@ const formLinks = [
             stopLabel={t('shuffle.stop')}
             againLabel={t('shuffle.again')}
             resultEyebrow={t('shuffle.resultEyebrow')}
-            pendingLabel={t('shuffle.pending')}
-            pendingBody={t('shuffle.pendingBody')}
+            locale={locale}
+            minutesLabel={t('recipe.minutes')}
+            resultBody={t('shuffle.resultBody')}
             closeLabel={t('shuffle.close')}
             altLabel={t('shuffle.alt')}
-            altHref={`${localizePath('/recipe-ai', locale)}#tool`}
+            altHref={localizePath('/recipe-ai', locale)}
           />
         )}
 

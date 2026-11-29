@@ -239,9 +239,11 @@ const facts = [
   </Section>
 
   {/* ================= NEWS — announcement band ========================= */}
-  {/* Sits directly above the impact numbers so the announcement and the
+  {
+    /* Sits directly above the impact numbers so the announcement and the
       figures it refers to are read together. Bundles are shown, never the
-      handoff — COMPLIANCE Rule 3. */}
+      handoff — COMPLIANCE Rule 3. */
+  }
   <Section accent="harvest" surface="parchment" id={news.id}>
     <Reveal class="head">
       {news.eyebrow && <Eyebrow align="center">{news.eyebrow}</Eyebrow>}
@@ -451,10 +453,12 @@ const facts = [
       <h2 class="head__title">{t('gallery.title')}</h2>
     </Reveal>
     <div class="gallery" data-photo-group>
-      {/* The founders' own photos. They replaced stock images (a market
+      {
+        /* The founders' own photos. They replaced stock images (a market
           stall, a potting bench) that were never our garden. No photo here
           may repeat one used elsewhere on the page — the founders asked for
-          that, and the kale and bundle shots already sit in the news band. */}
+          that, and the kale and bundle shots already sit in the news band. */
+      }
       <Photo photo="season-growing" alt={t('gallery.growing')} wipe="up" />
       <Photo photo="season-pots" alt={t('gallery.pots')} wipe="up" />
     </div>
@@ -1150,7 +1154,6 @@ const facts = [
     border-radius: var(--radius-xl);
     box-shadow: var(--shadow-soft);
   }
-
 
   /* ================= PEOPLE =========================================== */
   .people {

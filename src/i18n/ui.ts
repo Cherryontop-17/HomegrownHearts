@@ -240,11 +240,18 @@ const en = {
   'shuffle.stop': 'Stop!',
   'shuffle.again': 'Go again',
   'shuffle.resultEyebrow': 'The garden says',
-  'shuffle.pending': 'IDK',
-  'shuffle.pendingBody':
-    'The cards only pick the herb. For ways to cook it, tick it in Recipe AI at the top of this page.',
+  'shuffle.resultBody': 'One easy way to cook it tonight. Want more ideas?',
   'shuffle.close': 'Close',
-  'shuffle.alt': 'Not feeling it? Try Recipe AI',
+  'shuffle.alt': 'More ideas in Recipe AI',
+
+  // Homepage hero announcement chip and photo captions.
+  'hero.news': 'New',
+  'hero.newsBody': 'Recipe AI is live',
+  'hero.partner': 'In partnership with',
+  'hero.capSeedlings': 'Planted August 12',
+  'hero.capHarvest': 'Coming up green',
+  'hero.capBasil': 'Fresh-cut basil',
+  'hero.firstDrop': 'First distribution',
 
   // Recipe AI tool (/recipe-ai/). The disclaimer is rendered unconditionally.
   'recipe.herbsLegend': 'What is in your bag?',
@@ -468,11 +475,17 @@ const es: Record<UIKey, string> = {
   'shuffle.stop': '¡Alto!',
   'shuffle.again': 'Otra vez',
   'shuffle.resultEyebrow': 'El huerto dice',
-  'shuffle.pending': 'NPI',
-  'shuffle.pendingBody':
-    'Las cartas solo eligen la hierba. Para ver cómo cocinarla, márquela en Recetas con IA al principio de esta página.',
+  'shuffle.resultBody': 'Una forma fácil de cocinarla hoy. ¿Quiere más ideas?',
   'shuffle.close': 'Cerrar',
-  'shuffle.alt': '¿No le convence? Pruebe Recetas con IA',
+  'shuffle.alt': 'Más ideas en Recetas con IA',
+
+  'hero.news': 'Nuevo',
+  'hero.newsBody': 'Ya funciona Recetas con IA',
+  'hero.partner': 'En colaboración con',
+  'hero.capSeedlings': 'Sembrado el 12 de agosto',
+  'hero.capHarvest': 'Creciendo verde',
+  'hero.capBasil': 'Albahaca recién cortada',
+  'hero.firstDrop': 'Primera entrega',
 
   'recipe.herbsLegend': '¿Qué trae su bolsa?',
   'recipe.herbsHint': 'Elija una o más.',

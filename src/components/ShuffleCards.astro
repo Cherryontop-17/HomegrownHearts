@@ -20,15 +20,19 @@
  * ⚠️ Do not reintroduce the reader as an input. No "what do you feel like",
  * no "instead of", no swaps, no nutrients. See docs/CROPS.md.
  *
- * ── Honesty ───────────────────────────────────────────────────────────────
- * The recipes are not written yet, so the result panel says so in as many
- * words rather than showing a plausible-looking placeholder. Same principle as
- * the Recipe AI page: an unfinished thing says it is unfinished.
+ * ── The result ────────────────────────────────────────────────────────────
+ * The panel shows a real recipe for the herb it lands on — the hand-written
+ * one from the kitchen set (src/content/recipes/fallback.ts), so it works
+ * with no network call and never needs an AI answer to look finished. The
+ * button then opens Recipe AI with that herb already ticked
+ * (`/recipe-ai/?herbs=<id>#tool`) for more ideas.
  */
 
 import Icon from './Icon.astro';
 import { CROPS } from '../crops';
 import type { IconName } from '../icons';
+import type { Locale } from '../config';
+import { KITCHEN } from '../content/recipes/fallback';
 
 interface Props {
   /** Translated crop names, joined to src/crops.ts by `key`. */
@@ -42,11 +46,14 @@ interface Props {
   intro: string;
   /** Result panel. */
   resultEyebrow: string;
-  /** The honest placeholder, shown large. */
-  pendingLabel: string;
-  pendingBody: string;
+  /** Picks the kitchen recipe shown for the landed herb. */
+  locale: Locale;
+  /** "{n} min" */
+  minutesLabel: string;
+  /** One line under the recipe name. */
+  resultBody: string;
   closeLabel: string;
-  /** The escape hatch to the Recipe AI page. */
+  /** Recipe AI page, without hash or query. The script adds `?herbs=<id>#tool`. */
   altLabel: string;
   altHref: string;
   class?: string;
@@ -60,8 +67,9 @@ const {
   title,
   intro,
   resultEyebrow,
-  pendingLabel,
-  pendingBody,
+  locale,
+  minutesLabel,
+  resultBody,
   closeLabel,
   altLabel,
   altHref,
@@ -75,6 +83,8 @@ const deck = CROPS.map((c) => ({
   id: c.id,
   icon: c.icon as IconName,
   name: nameOf.get(c.id) ?? c.id,
+  recipe: KITCHEN[c.id][locale].title,
+  minutes: KITCHEN[c.id][locale].minutes,
 }));
 
 /* Five slots on screen; the deck cycles through them. */
@@ -124,11 +134,12 @@ const SLOTS = 5;
       <p class="result__eyebrow">{resultEyebrow}</p>
       <p class="result__crop" data-result-crop></p>
 
-      <p class="result__pending" id="shuffle-result-title">{pendingLabel}</p>
-      <p class="result__body">{pendingBody}</p>
+      <p class="result__recipe" id="shuffle-result-title" data-result-recipe></p>
+      <p class="result__minutes" data-result-minutes data-template={minutesLabel}></p>
+      <p class="result__body">{resultBody}</p>
 
       <div class="result__actions">
-        <a class="result__alt" href={altHref}>{altLabel}</a>
+        <a class="result__alt" href={altHref} data-result-alt data-base={altHref}>{altLabel}</a>
         <button type="button" class="result__close" data-result-close>{closeLabel}</button>
       </div>
     </div>
@@ -325,19 +336,27 @@ const SLOTS = 5;
     color: var(--text-heading);
   }
 
-  /*
-    The honest placeholder, at the size the user asked for. It is deliberately
-    the loudest thing in the panel: the recipes do not exist yet, and a large
-    cheerful "not written yet" is better than a small apologetic one.
-  */
-  .result__pending {
+  /* The recipe is the loudest thing in the panel: it is the answer. */
+  .result__recipe {
     margin-top: 1.25rem;
     font-family: var(--font-display);
-    font-size: clamp(3rem, 12vw, 5rem);
-    line-height: 1;
+    font-size: clamp(1.75rem, 6vw, 2.5rem);
+    line-height: 1.1;
     font-weight: 700;
-    letter-spacing: -0.04em;
+    letter-spacing: -0.02em;
     color: var(--color-clay);
+    text-wrap: balance;
+  }
+
+  .result__minutes {
+    display: inline-block;
+    margin-top: 0.75rem;
+    padding: 0.25rem 0.75rem;
+    border-radius: var(--radius-pill);
+    background: var(--color-garden-tint);
+    color: var(--color-garden-deep);
+    font-size: var(--text-small);
+    font-weight: 600;
   }
 
   .result__body {
@@ -455,6 +474,8 @@ const SLOTS = 5;
     id: string;
     icon: string;
     name: string;
+    recipe: string;
+    minutes: number;
   }
 
   function initShuffle() {
@@ -466,6 +487,9 @@ const SLOTS = 5;
       const go = root.querySelector<HTMLButtonElement>('[data-shuffle-go]');
       const dialog = root.querySelector<HTMLDialogElement>('[data-result]');
       const cropOut = root.querySelector<HTMLElement>('[data-result-crop]');
+      const recipeOut = root.querySelector<HTMLElement>('[data-result-recipe]');
+      const minutesOut = root.querySelector<HTMLElement>('[data-result-minutes]');
+      const altLink = root.querySelector<HTMLAnchorElement>('[data-result-alt]');
       const closeBtn = root.querySelector<HTMLButtonElement>('[data-result-close]');
       const confetti = root.querySelector<HTMLElement>('[data-confetti]');
       const json = root.querySelector<HTMLScriptElement>('[data-deck-json]');
@@ -542,6 +566,14 @@ const SLOTS = 5;
 
         const crop = deck.find((d) => d.id === landed.dataset.cropId) ?? deck[0];
         if (cropOut) cropOut.textContent = crop.name;
+        if (recipeOut) recipeOut.textContent = crop.recipe;
+        if (minutesOut) {
+          minutesOut.textContent = (minutesOut.dataset.template ?? '{n} min').replace(
+            '{n}',
+            String(crop.minutes),
+          );
+        }
+        if (altLink) altLink.href = `${altLink.dataset.base ?? ''}?herbs=${crop.id}#tool`;
 
         celebrate();
 

@@ -18,6 +18,9 @@
  * our own kitchen notes when the AI is unavailable. A fallback never passes
  * itself off as AI output.
  *
+ * `?herbs=basil,kale` in the URL pre-ticks those herbs and fetches at once
+ * (see the deep-link block in the script). That is the QR tag's contract.
+ *
  * Results are built with textContent, never innerHTML. The text is model
  * output; it is treated as untrusted even after the server-side guard.
  */
@@ -478,6 +481,28 @@ const config = JSON.stringify({
       form.addEventListener('change', () => {
         variant = 0;
       });
+
+      /*
+        Deep link: /recipe-ai/?herbs=basil,kale ticks those herbs and fetches
+        straight away. The shuffle cards link here this way, and it is exactly
+        what the QR tag on a bag needs to encode — the herbs packed that
+        morning, and nothing about who receives it. Unknown ids are ignored,
+        because only real checkboxes can be ticked.
+      */
+      const wanted = new URLSearchParams(window.location.search).get('herbs');
+      if (wanted) {
+        let ticked = 0;
+        for (const id of wanted.split(',')) {
+          const box = form.querySelector<HTMLInputElement>(
+            `input[name="herb"][value="${CSS.escape(id.trim())}"]`,
+          );
+          if (box) {
+            box.checked = true;
+            ticked++;
+          }
+        }
+        if (ticked > 0) run();
+      }
     });
   }
 
