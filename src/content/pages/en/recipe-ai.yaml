@@ -27,8 +27,9 @@ sections:
     title: What can I make with this?
     body:
       - >-
-        The only thing the tool knows is which herbs you tick. There is no box
-        to type into, and nothing about you is sent or saved.
+        Tick your herbs, add anything else you have at home, and say how much
+        time you have. You can only pick foods from our list, so nothing about
+        you is ever sent or saved.
 
   - id: status
     eyebrow: Where it stands

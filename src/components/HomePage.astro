@@ -127,7 +127,18 @@ const facts = [
   <section class="hero">
     <div class="hero__inner">
       <div class="hero__copy">
-        {copy.hero?.eyebrow && <span class="hero__badge">{copy.hero.eyebrow}</span>}
+        <div class="hero__pills">
+          {
+            /* Announcement chip. A real link, so it is also the fastest route
+              to the new tool. Remove it once Recipe AI is no longer news. */
+          }
+          <a class="hero__news" href={`${localizePath('/recipe-ai', locale)}#tool`}>
+            <span class="hero__news-tag">{t('hero.news')}</span>
+            <span>{t('hero.newsBody')}</span>
+            <Icon name="arrow-right" size={16} />
+          </a>
+          {copy.hero?.eyebrow && <span class="hero__badge">{copy.hero.eyebrow}</span>}
+        </div>
 
         <WordRise text={copy.hero?.title ?? ''} as="h1" class="hero__title" />
 
@@ -159,20 +170,46 @@ const facts = [
           <Botanical plate="sprig" size={340} weight={1} />
         </span>
 
-        <div class="shot shot--main">
+        {
+          /* Three framed prints, fanned, each with a short caption — the way
+            photos get pinned to a fridge. The photos are real and phone-shot,
+            and presenting them as prints makes that a strength. Captions are
+            aria-hidden: `hero` is decorative and the other two already carry
+            alt text, so a screen reader would hear everything twice. */
+        }
+        <figure class="print print--main">
           {
             /* JPEG, not WebP — see the `format` prop in Photo.astro. This is
               the largest image on the site and the one that went grey on a
               machine with a GPU driver that mishandles WebP chroma planes. */
           }
           <Photo photo="hero" eager kenBurns aspect="4 / 5" format="jpg" />
-        </div>
-        <div class="shot shot--top">
+          <figcaption class="print__cap" aria-hidden="true">{t('hero.capSeedlings')}</figcaption>
+        </figure>
+        <figure class="print print--top">
           <Photo photo="harvest" alt={t('gallery.harvest')} eager aspect="1 / 1" />
-        </div>
-        <div class="shot shot--low">
+          <figcaption class="print__cap" aria-hidden="true">{t('hero.capHarvest')}</figcaption>
+        </figure>
+        <figure class="print print--low">
           <Photo photo="bundle" alt={t('gallery.produce')} aspect="4 / 3" />
-        </div>
+          <figcaption class="print__cap" aria-hidden="true">{t('hero.capBasil')}</figcaption>
+        </figure>
+
+        {
+          /* The one number that is real today. Read from IMPACT, so it can
+            never drift from the impact section further down the page. */
+        }
+        {
+          IMPACT.bundlesDelivered > 0 && (
+            <div class="hero__stat">
+              <span class="hero__stat-num">{IMPACT.bundlesDelivered}</span>
+              <span class="hero__stat-text">
+                <span class="hero__stat-label">{t('impact.bundles')}</span>
+                <span class="hero__stat-sub">{t('hero.firstDrop')}</span>
+              </span>
+            </div>
+          )
+        }
       </Reveal>
     </div>
   </section>
@@ -616,10 +653,73 @@ const facts = [
     z-index: 2;
   }
 
+  .hero__pills {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.625rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .hero__news {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.625rem;
+    min-height: 44px;
+    padding: 0.3125rem 1rem 0.3125rem 0.3125rem;
+    border-radius: var(--radius-pill);
+    background-color: var(--color-card);
+    border: 1px solid var(--color-line);
+    box-shadow: var(--shadow-soft);
+    color: var(--color-garden-deep);
+    font-size: var(--text-small);
+    font-weight: 600;
+    text-decoration: none;
+    transition:
+      border-color var(--duration-fast) var(--ease-out-soft),
+      box-shadow var(--duration-fast) var(--ease-out-soft);
+  }
+
+  .hero__news:hover {
+    border-color: var(--color-garden);
+    box-shadow: var(--shadow-lift);
+  }
+
+  .hero__news:focus-visible {
+    outline: 3px solid var(--color-garden);
+    outline-offset: 3px;
+  }
+
+  .hero__news :global(svg) {
+    transition: translate var(--duration-fast) var(--ease-out-soft);
+  }
+
+  .hero__news:hover :global(svg) {
+    translate: 3px 0;
+  }
+
+  /* Cream on --color-garden: 6.1:1. */
+  .hero__news-tag {
+    padding: 0.3125rem 0.625rem;
+    border-radius: var(--radius-pill);
+    background-color: var(--color-garden);
+    color: var(--color-ink-inverse);
+    font-size: var(--text-eyebrow);
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .hero__news,
+    .hero__news :global(svg) {
+      transition: none;
+    }
+  }
+
   .hero__badge {
     display: inline-flex;
     padding: 0.5rem 1rem;
-    margin-bottom: 1.5rem;
     border-radius: var(--radius-pill);
     background-color: var(--color-card);
     border: 1px solid var(--color-line);
@@ -658,18 +758,22 @@ const facts = [
     margin-top: 2.25rem;
   }
 
-  /* ================= PHOTO STACK =======================================
-     Three cards, overlapping, at slight angles. The angles are small on
-     purpose — past about 4deg it stops reading as a considered arrangement and
-     starts reading as a mistake. */
+  /* ================= PRINT STACK =======================================
+     Three framed prints, fanned, plus the first-distribution stat card.
+     Small angles: past ~4deg it stops reading as arranged and starts reading
+     as an accident. Each print straightens and lifts under the pointer.
+
+     On the cream hero the frames are white with a hairline border; without
+     the border, white-on-cream frames dissolve into the page. */
   .hero__stack {
     position: relative;
-    /* Reserves the box the absolutely positioned cards sit in, so nothing
-       shifts as the photographs decode. */
-    aspect-ratio: 1 / 1;
+    /* Reserves the box the absolutely positioned prints sit in, so nothing
+       shifts as the photographs decode. Tall enough that the low print clears
+       the main print's caption. */
+    aspect-ratio: 1 / 1.18;
+    width: 100%;
     max-width: 34rem;
     margin-inline: auto;
-    width: 100%;
   }
 
   .hero__plate {
@@ -682,62 +786,114 @@ const facts = [
     pointer-events: none;
   }
 
-  .shot {
+  .print {
     position: absolute;
-    border-radius: var(--radius-xl);
-    overflow: hidden;
+    margin: 0;
+    padding: clamp(0.4rem, 1vw, 0.6rem);
+    padding-bottom: 0;
+    border-radius: 1rem;
     background-color: var(--color-card);
-    /* A cream edge lifts each card off the one behind it — without it the
-       overlaps read as one torn shape. */
-    border: 6px solid var(--color-cream);
-    box-shadow: var(--shadow-lift);
+    border: 1px solid var(--color-line);
+    box-shadow:
+      0 28px 50px -24px rgb(60 40 20 / 0.35),
+      0 6px 14px -6px rgb(60 40 20 / 0.18);
+    transition:
+      rotate var(--duration-base) var(--ease-out-soft),
+      translate var(--duration-base) var(--ease-out-soft),
+      box-shadow var(--duration-base) var(--ease-out-soft);
   }
 
-  .shot--main {
-    left: 6%;
+  .print :global(picture),
+  .print :global(img) {
+    border-radius: 0.6rem;
+    overflow: hidden;
+  }
+
+  .print__cap {
+    padding: 0.55rem 0.25rem 0.7rem;
+    font-family: var(--font-display);
+    font-size: clamp(0.8rem, 1.4vw, 0.95rem);
+    font-weight: 500;
+    line-height: 1.2;
+    text-align: center;
+    color: var(--color-ink-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .print--main {
+    left: 10%;
     top: 0;
-    width: 62%;
+    width: 52%;
     z-index: 2;
-    rotate: -2.5deg;
+    rotate: -3deg;
   }
 
-  .shot--top {
+  .print--top {
     right: 0;
-    top: 12%;
-    width: 40%;
+    top: 7%;
+    width: 41%;
     z-index: 3;
-    rotate: 3deg;
+    rotate: 4deg;
   }
 
-  .shot--low {
+  .print--low {
     left: 0;
-    bottom: 2%;
-    width: 46%;
+    bottom: 0;
+    width: 47%;
     z-index: 4;
     rotate: 2deg;
   }
 
-  /* The stack is the one place on the site where a little play is welcome.
-     Transform-only, so it cannot shift layout. */
-  .shot {
-    transition:
-      rotate var(--duration-base) var(--ease-out-soft),
-      translate var(--duration-base) var(--ease-out-soft);
+  .print:hover {
+    z-index: 5;
+    rotate: 0deg;
+    translate: 0 -6px;
+    box-shadow:
+      0 36px 60px -24px rgb(60 40 20 / 0.42),
+      0 10px 20px -8px rgb(60 40 20 / 0.22);
   }
 
-  .hero__stack:hover .shot--main {
-    rotate: -4deg;
-    translate: -1% 0;
+  .hero__stat {
+    position: absolute;
+    z-index: 6;
+    right: 2%;
+    bottom: 7%;
+    display: flex;
+    align-items: center;
+    gap: 0.875rem;
+    padding: 0.875rem 1.25rem 0.875rem 1rem;
+    border-radius: 1.125rem;
+    background-color: var(--color-card);
+    border: 1px solid var(--color-line);
+    color: var(--color-ink);
+    box-shadow: var(--shadow-lift);
   }
 
-  .hero__stack:hover .shot--top {
-    rotate: 5deg;
-    translate: 2% -2%;
+  .hero__stat-num {
+    font-family: var(--font-display);
+    font-size: clamp(2.25rem, 4vw, 3rem);
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: -0.04em;
+    color: var(--color-clay);
   }
 
-  .hero__stack:hover .shot--low {
-    rotate: 3.5deg;
-    translate: -2% 2%;
+  .hero__stat-text {
+    display: grid;
+    gap: 0.1rem;
+  }
+
+  .hero__stat-label {
+    font-size: var(--text-small);
+    font-weight: 700;
+    line-height: 1.2;
+  }
+
+  .hero__stat-sub {
+    font-size: 0.8125rem;
+    color: var(--color-ink-muted);
   }
 
   @media (max-width: 62rem) {
@@ -746,24 +902,21 @@ const facts = [
     }
   }
 
+  @media (max-width: 30rem) {
+    .hero__stat {
+      right: 0;
+      bottom: 4%;
+      padding: 0.625rem 0.875rem 0.625rem 0.75rem;
+      gap: 0.625rem;
+    }
+  }
+
   @media (prefers-reduced-motion: reduce) {
-    .shot {
+    .print {
       transition: none;
     }
-    .hero__stack:hover .shot--main,
-    .hero__stack:hover .shot--top,
-    .hero__stack:hover .shot--low {
-      rotate: initial;
+    .print:hover {
       translate: none;
-    }
-    .hero__stack:hover .shot--main {
-      rotate: -2.5deg;
-    }
-    .hero__stack:hover .shot--top {
-      rotate: 3deg;
-    }
-    .hero__stack:hover .shot--low {
-      rotate: 2deg;
     }
   }
 

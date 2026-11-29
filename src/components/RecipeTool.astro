@@ -7,9 +7,9 @@
  * are ticked, a time preference, and the page language.
  *
  * ── Rules this component holds ────────────────────────────────────────────
- * COMPLIANCE Rule 1: keyed to the bag, never the reader. There is no free-text
- * field, and there must not be one — see src/server/recipe/types.ts for why
- * that is also what keeps the tool free to run.
+ * COMPLIANCE Rule 1: keyed to the bag, never the reader. The pantry box looks
+ * like free text but only accepts foods from a closed list, and it must stay
+ * that way — see src/server/recipe/types.ts for why.
  *
  * `disclaimer` renders unconditionally, above the results, every time. Do not
  * add a prop to hide it.
@@ -31,6 +31,8 @@ import { CROPS } from '../crops';
 import type { IconName } from '../icons';
 import { useTranslations } from '../i18n/utils';
 import type { Locale } from '../config';
+import { MAX_PANTRY, pantryOptions } from '../content/recipes/pantry';
+import { COUNT, MINUTES } from '../server/recipe/types';
 
 interface Props {
   /** Translated crop names, joined to src/crops.ts by `key`. */
@@ -53,7 +55,14 @@ const herbs = CROPS.map((c) => ({
 const config = JSON.stringify({
   locale,
   names: Object.fromEntries(herbs.map((h) => [h.id, h.name])),
+  pantry: pantryOptions(locale),
+  maxPantry: MAX_PANTRY,
+  minutesBounds: MINUTES,
   text: {
+    pantryRemove: t('recipe.pantryRemove'),
+    pantryNone: t('recipe.pantryNone'),
+    pantryFull: t('recipe.pantryFull'),
+    pantryAdded: t('recipe.pantryAdded'),
     loading: t('recipe.loading'),
     pickOne: t('recipe.pickOne'),
     minutes: t('recipe.minutes'),
@@ -91,19 +100,82 @@ const config = JSON.stringify({
       </div>
     </fieldset>
 
-    <fieldset class="recipe-tool__group">
-      <legend class="recipe-tool__legend">{t('recipe.timeLegend')}</legend>
-      <div class="recipe-tool__chips">
-        <label class="chip">
-          <input type="radio" name="time" value="any" class="chip__input" checked />
-          <span class="chip__face">{t('recipe.timeAny')}</span>
-        </label>
-        <label class="chip">
-          <input type="radio" name="time" value="quick" class="chip__input" />
-          <span class="chip__face">{t('recipe.timeQuick')}</span>
-        </label>
+    {
+      /* "What else do you have?" — a type-ahead over src/content/recipes/pantry.ts.
+         It looks like free typing, but only list items can be added; see the
+         header of pantry.ts for why. ARIA 1.2 combobox pattern: focus stays in
+         the input, arrow keys move aria-activedescendant through the listbox. */
+    }
+    <div class="recipe-tool__group">
+      <label class="recipe-tool__legend" for="recipe-pantry-input">
+        {t('recipe.pantryLabel')}
+        <span class="recipe-tool__hint" id="recipe-pantry-hint">
+          {t('recipe.pantryHint').replace('{n}', String(MAX_PANTRY))}
+        </span>
+      </label>
+      <div class="combo" data-combo>
+        <ul class="combo__tokens" data-tokens aria-label={t('recipe.pantryLabel')}></ul>
+        <input
+          id="recipe-pantry-input"
+          class="combo__input"
+          type="text"
+          role="combobox"
+          aria-autocomplete="list"
+          aria-expanded="false"
+          aria-controls="recipe-pantry-list"
+          aria-describedby="recipe-pantry-hint"
+          autocomplete="off"
+          autocapitalize="off"
+          spellcheck="false"
+          enterkeyhint="done"
+          maxlength="40"
+          placeholder={t('recipe.pantryPlaceholder')}
+          data-combo-input
+        />
+        <ul class="combo__list" id="recipe-pantry-list" role="listbox" hidden data-combo-list></ul>
       </div>
-    </fieldset>
+    </div>
+
+    <div class="recipe-tool__row">
+      <div class="recipe-tool__group">
+        <label class="recipe-tool__legend" for="recipe-minutes">{t('recipe.minutesLabel')}</label>
+        <div class="minutes">
+          <input
+            id="recipe-minutes"
+            class="minutes__input"
+            type="number"
+            name="minutes"
+            inputmode="numeric"
+            min={MINUTES.min}
+            max={MINUTES.max}
+            step="1"
+            value={MINUTES.default}
+            aria-describedby="recipe-minutes-unit"
+          />
+          <span class="minutes__unit" id="recipe-minutes-unit">{t('recipe.minutesUnit')}</span>
+        </div>
+      </div>
+
+      <fieldset class="recipe-tool__group">
+        <legend class="recipe-tool__legend">{t('recipe.countLabel')}</legend>
+        <div class="recipe-tool__chips">
+          {
+            Array.from({ length: COUNT.max - COUNT.min + 1 }, (_, i) => COUNT.min + i).map((n) => (
+              <label class="chip">
+                <input
+                  type="radio"
+                  name="count"
+                  value={n}
+                  class="chip__input"
+                  checked={n === COUNT.default}
+                />
+                <span class="chip__face chip__face--num">{n}</span>
+              </label>
+            ))
+          }
+        </div>
+      </fieldset>
+    </div>
 
     <div class="recipe-tool__actions">
       <Button
@@ -224,6 +296,181 @@ const config = JSON.stringify({
   .chip__input:focus-visible + .chip__face {
     outline: 3px solid var(--color-garden);
     outline-offset: 3px;
+  }
+
+  /* Minutes and count side by side once there is room. */
+  .recipe-tool__row {
+    display: grid;
+    gap: 1.75rem;
+  }
+
+  @media (min-width: 40rem) {
+    .recipe-tool__row {
+      grid-template-columns: auto 1fr;
+      gap: 3rem;
+    }
+  }
+
+  .chip__face--num {
+    justify-content: center;
+    min-width: 44px;
+    padding-inline: 0.75rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* ── Pantry type-ahead ─────────────────────────────────────────────────── */
+  .combo {
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 52px;
+    padding: 0.375rem 0.5rem;
+    border: 1px solid var(--color-line-strong);
+    border-radius: var(--radius-md);
+    background: var(--color-cream);
+    cursor: text;
+    transition: border-color var(--duration-fast) var(--ease-out-soft);
+  }
+
+  .combo:focus-within {
+    border-color: var(--color-garden);
+    outline: 3px solid color-mix(in oklab, var(--color-garden) 25%, transparent);
+  }
+
+  .combo__tokens {
+    display: contents;
+    list-style: none;
+  }
+
+  .combo__tokens :global(.token) {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.25rem 0.25rem 0.25rem 0.75rem;
+    border-radius: var(--radius-pill);
+    background: var(--color-garden);
+    color: var(--color-ink-inverse);
+    font-size: var(--text-small);
+    font-weight: 600;
+  }
+
+  .combo__tokens :global(.token button) {
+    display: inline-grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: inherit;
+    font-size: 1.125rem;
+    line-height: 1;
+    cursor: pointer;
+  }
+
+  .combo__tokens :global(.token button:hover),
+  .combo__tokens :global(.token button:focus-visible) {
+    background: rgb(253 251 246 / 0.2);
+    outline: 2px solid var(--color-ink-inverse);
+    outline-offset: -2px;
+  }
+
+  .combo__input {
+    flex: 1 1 10rem;
+    min-width: 8rem;
+    /* 44px: the site-wide touch-target floor (npm run check:a11y). */
+    min-height: 44px;
+    padding: 0 0.5rem;
+    border: 0;
+    background: transparent;
+    color: var(--color-ink);
+    font: inherit;
+    font-size: var(--text-body);
+  }
+
+  .combo__input:focus {
+    outline: none;
+  }
+
+  .combo__input::placeholder {
+    color: var(--color-ink-muted);
+  }
+
+  .combo__list {
+    position: absolute;
+    z-index: 20;
+    top: calc(100% + 0.375rem);
+    left: 0;
+    right: 0;
+    max-height: 18rem;
+    overflow-y: auto;
+    margin: 0;
+    padding: 0.375rem;
+    list-style: none;
+    background: var(--color-card);
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-lift);
+  }
+
+  .combo__list :global([role='option']) {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    min-height: 44px;
+    align-items: center;
+    padding: 0.5rem 0.75rem;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+  }
+
+  .combo__list :global([role='option'] small) {
+    color: var(--color-ink-muted);
+    font-size: 0.8125rem;
+  }
+
+  .combo__list :global([role='option'][aria-selected='true']),
+  .combo__list :global([role='option']:hover) {
+    background: var(--color-garden-tint);
+  }
+
+  .combo__list :global(.combo__empty) {
+    padding: 0.75rem;
+    color: var(--color-ink-muted);
+    font-size: var(--text-small);
+  }
+
+  /* ── Minutes ───────────────────────────────────────────────────────────── */
+  .minutes {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.625rem;
+  }
+
+  .minutes__input {
+    width: 6.5rem;
+    min-height: 48px;
+    padding: 0.5rem 0.75rem;
+    border: 1px solid var(--color-line-strong);
+    border-radius: var(--radius-md);
+    background: var(--color-cream);
+    color: var(--color-ink);
+    font: inherit;
+    font-size: 1.25rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .minutes__input:focus-visible {
+    border-color: var(--color-garden);
+    outline: 3px solid color-mix(in oklab, var(--color-garden) 25%, transparent);
+  }
+
+  .minutes__unit {
+    color: var(--color-ink-muted);
+    font-weight: 600;
   }
 
   .recipe-tool__actions {
@@ -351,11 +598,28 @@ const config = JSON.stringify({
     tip?: string;
   }
 
+  interface PantryOption {
+    id: string;
+    label: string;
+    alt: string;
+  }
+
   interface Config {
     locale: string;
     names: Record<string, string>;
+    pantry: PantryOption[];
+    maxPantry: number;
+    minutesBounds: { min: number; max: number; default: number };
     text: Record<string, string>;
   }
+
+  /** Lowercase, accents stripped: "jalapeño" and "jalapeno" both match. */
+  const fold = (s: string) =>
+    s
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .toLowerCase()
+      .trim();
 
   function el<K extends keyof HTMLElementTagNameMap>(
     tag: K,
@@ -385,11 +649,195 @@ const config = JSON.stringify({
       let variant = 0;
       let busy = false;
 
+      // ── Pantry type-ahead ─────────────────────────────────────────────
+      const input = root.querySelector<HTMLInputElement>('[data-combo-input]');
+      const list = root.querySelector<HTMLUListElement>('[data-combo-list]');
+      const tokens = root.querySelector<HTMLUListElement>('[data-tokens]');
+      const combo = root.querySelector<HTMLElement>('[data-combo]');
+      const minutesInput = root.querySelector<HTMLInputElement>('input[name="minutes"]');
+      const chosen: string[] = [];
+      const labelOf = new Map(cfg.pantry.map((p) => [p.id, p.label]));
+      const searchable = cfg.pantry.map((p) => {
+        const label = fold(p.label);
+        const alt = fold(p.alt);
+        return {
+          ...p,
+          label_: label,
+          alt_: alt,
+          labelWords: label.split(/\s+/),
+          altWords: alt.split(/\s+/),
+        };
+      });
+      let matches: PantryOption[] = [];
+      let active = -1;
+
+      const say = (msg: string) => {
+        status.textContent = msg;
+      };
+
+      const close = () => {
+        if (!list || !input) return;
+        list.hidden = true;
+        input.setAttribute('aria-expanded', 'false');
+        input.removeAttribute('aria-activedescendant');
+        active = -1;
+      };
+
+      const highlight = (i: number) => {
+        if (!list || !input) return;
+        active = i;
+        list.querySelectorAll<HTMLElement>('[role="option"]').forEach((o, j) => {
+          o.setAttribute('aria-selected', String(j === i));
+          if (j === i) o.scrollIntoView({ block: 'nearest' });
+        });
+        if (i >= 0) input.setAttribute('aria-activedescendant', 'recipe-pantry-opt-' + i);
+        else input.removeAttribute('aria-activedescendant');
+      };
+
+      const renderTokens = () => {
+        if (!tokens) return;
+        tokens.replaceChildren(
+          ...chosen.map((id) => {
+            const li = el('li', undefined, 'token');
+            const name = labelOf.get(id) ?? id;
+            li.append(el('span', name));
+            const x = el('button', '×');
+            x.type = 'button';
+            x.setAttribute('aria-label', cfg.text.pantryRemove.replace('{item}', name));
+            x.addEventListener('click', () => {
+              remove(id);
+              input?.focus();
+            });
+            li.append(x);
+            return li;
+          }),
+        );
+      };
+
+      const add = (id: string) => {
+        if (chosen.includes(id)) return;
+        if (chosen.length >= cfg.maxPantry) {
+          say(cfg.text.pantryFull);
+          return;
+        }
+        chosen.push(id);
+        variant = 0;
+        renderTokens();
+        say(cfg.text.pantryAdded.replace('{item}', labelOf.get(id) ?? id));
+      };
+
+      const remove = (id: string) => {
+        const i = chosen.indexOf(id);
+        if (i >= 0) chosen.splice(i, 1);
+        variant = 0;
+        renderTokens();
+      };
+
+      const pick = (i: number) => {
+        const m = matches[i];
+        if (!m || !input) return;
+        add(m.id);
+        input.value = '';
+        close();
+      };
+
+      const search = () => {
+        if (!list || !input) return;
+        const q = fold(input.value);
+        if (!q) {
+          close();
+          return;
+        }
+        // Best match first, page language before the other one:
+        //   1. the name starts with it   2. a word in the name starts with it
+        //   3. same two checks against the other language's name.
+        const pool = searchable.filter((p) => !chosen.includes(p.id));
+        const rank = (p: (typeof searchable)[number]) =>
+          p.label_.startsWith(q)
+            ? 0
+            : p.labelWords.some((w) => w.startsWith(q))
+              ? 1
+              : p.alt_.startsWith(q)
+                ? 2
+                : p.altWords.some((w) => w.startsWith(q))
+                  ? 3
+                  : 9;
+        matches = pool
+          .map((p) => ({ p, r: rank(p) }))
+          .filter((x) => x.r < 9)
+          .sort((a, b) => a.r - b.r)
+          .slice(0, 8)
+          .map((x) => x.p);
+
+        if (matches.length === 0) {
+          list.replaceChildren(el('li', cfg.text.pantryNone, 'combo__empty'));
+        } else {
+          list.replaceChildren(
+            ...matches.map((m, i) => {
+              const li = el('li');
+              li.id = 'recipe-pantry-opt-' + i;
+              li.setAttribute('role', 'option');
+              li.setAttribute('aria-selected', 'false');
+              li.append(el('span', m.label));
+              // The other language's name, so a bilingual cook sees what matched.
+              if (fold(m.alt) !== fold(m.label)) li.append(el('small', m.alt));
+              // mousedown, not click: keeps focus in the input.
+              li.addEventListener('mousedown', (e) => {
+                e.preventDefault();
+                pick(i);
+              });
+              return li;
+            }),
+          );
+        }
+        list.hidden = false;
+        input.setAttribute('aria-expanded', 'true');
+        highlight(matches.length > 0 ? 0 : -1);
+      };
+
+      input?.addEventListener('input', search);
+      input?.addEventListener('blur', close);
+      input?.addEventListener('keydown', (e) => {
+        const open = !!list && !list.hidden && matches.length > 0;
+        if (e.key === 'ArrowDown' && open) {
+          e.preventDefault();
+          highlight((active + 1) % matches.length);
+        } else if (e.key === 'ArrowUp' && open) {
+          e.preventDefault();
+          highlight((active - 1 + matches.length) % matches.length);
+        } else if (e.key === 'Enter') {
+          // Never submit the form from this box; Enter picks the highlighted food.
+          e.preventDefault();
+          if (open && active >= 0) pick(active);
+        } else if (e.key === 'Escape') {
+          close();
+        } else if (e.key === 'Backspace' && input.value === '' && chosen.length > 0) {
+          remove(chosen[chosen.length - 1]);
+        }
+      });
+      // Clicking empty space in the box focuses the input, like a real text field.
+      combo?.addEventListener('click', (e) => {
+        if (e.target === combo) input?.focus();
+      });
+
+      // Clamp the minutes box on leave, so the reader sees what will be used.
+      minutesInput?.addEventListener('change', () => {
+        const b = cfg.minutesBounds;
+        const n = Math.round(Number(minutesInput.value));
+        minutesInput.value = String(
+          Number.isFinite(n) && minutesInput.value !== ''
+            ? Math.min(b.max, Math.max(b.min, n))
+            : b.default,
+        );
+      });
+
       const selection = () => {
         const data = new FormData(form);
         return {
           herbs: data.getAll('herb').map(String),
-          time: String(data.get('time') ?? 'any'),
+          pantry: [...chosen],
+          minutes: Number(data.get('minutes')) || cfg.minutesBounds.default,
+          count: Number(data.get('count')) || 3,
         };
       };
 
@@ -421,7 +869,7 @@ const config = JSON.stringify({
 
       const run = async () => {
         if (busy) return;
-        const { herbs, time } = selection();
+        const { herbs, pantry, minutes, count } = selection();
         if (herbs.length === 0) {
           status.textContent = cfg.text.pickOne;
           return;
@@ -436,7 +884,14 @@ const config = JSON.stringify({
           const res = await fetch('/api/recipes/', {
             method: 'POST',
             headers: { 'content-type': 'application/json' },
-            body: JSON.stringify({ herbs, time, locale: cfg.locale, variant }),
+            body: JSON.stringify({
+              herbs,
+              pantry,
+              minutes,
+              count,
+              locale: cfg.locale,
+              variant,
+            }),
           });
 
           if (res.status === 429) {

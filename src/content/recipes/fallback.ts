@@ -308,10 +308,19 @@ export const KITCHEN: Record<CropId, Entry> = {
   },
 };
 
-/** Up to three kitchen recipes for the chosen crops, honoring the time filter when it can. */
-export function kitchenRecipes(herbs: readonly CropId[], locale: Locale, quick: boolean): Recipe[] {
+/**
+ * Kitchen recipes for the chosen crops: one per herb, at most `count`, and
+ * within `maxMinutes` when any fit. If none fit the time, it shows what we
+ * have rather than nothing; every card states its own minutes, so the reader
+ * can see it runs over.
+ */
+export function kitchenRecipes(
+  herbs: readonly CropId[],
+  locale: Locale,
+  maxMinutes: number,
+  count: number,
+): Recipe[] {
   const all = herbs.map((id) => ({ ...KITCHEN[id][locale], herbs: [id] }));
-  const fitting = quick ? all.filter((r) => r.minutes <= 20) : all;
-  // If nothing fits the time filter, show what we have rather than nothing.
-  return (fitting.length > 0 ? fitting : all).slice(0, 3);
+  const fitting = all.filter((r) => r.minutes <= maxMinutes);
+  return (fitting.length > 0 ? fitting : all).slice(0, count);
 }

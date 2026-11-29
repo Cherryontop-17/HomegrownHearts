@@ -32,7 +32,7 @@ The newest part of the site is [**Recipe AI**](https://homegrownhearts.org/recip
 We designed it with some deliberate constraints:
 
 - **No sign-in and no account.** Anyone with the bag can use it.
-- **No text box.** You choose from the herbs we actually grow, plus a time limit. That keeps personal information out of the AI entirely, means nobody can turn our API key into a free chatbot, and keeps the number of possible requests small enough that every answer can be cached. The upshot is that it runs on the free tier of the Gemini API at no cost to us or to anyone using it.
+- **Type anything, send only food.** You tick the herbs we grow, type what else you have at home, and set exactly how many minutes you have and how many recipes you want. The "what else" box is a type-ahead over about 125 common foods in English and Spanish, so it feels like typing but only real ingredients ever reach the server. That keeps personal information out of the AI entirely and means nobody can turn our API key into a free chatbot. Repeated requests are cached, which is a big part of why it runs on the free tier of the Gemini API at no cost to us or to anyone using it.
 - **A second check after the AI answers.** The prompt rules out health claims, herbal remedies, raw or undercooked animal foods, unpasteurized products and alcohol. A separate guard ([`src/server/recipe/guard.ts`](src/server/recipe/guard.ts)) then re-checks every recipe and drops any that slip through.
 - **It never breaks.** If the AI is unavailable, the tool falls back to recipes we wrote ourselves and labels them honestly as ours.
 

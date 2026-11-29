@@ -23,6 +23,7 @@
  */
 
 import type { RecipeRequest } from './types';
+import { pantryName } from '../../content/recipes/pantry';
 
 const LANGUAGE = {
   en: 'English',
@@ -31,11 +32,11 @@ const LANGUAGE = {
 
 export const SYSTEM_PROMPT = `You write short, practical home recipes for a community garden's free produce bundles.
 
-You are given a list of fresh herbs and greens from the bundle. Suggest recipes that use them.
+You are given a list of fresh herbs and greens from the bundle, and sometimes a list of other foods the cook already has at home. Suggest recipes that use them.
 
 Rules — follow every one:
 1. Each recipe must use at least one of the given herbs or greens, and list which ones in "herbs".
-2. Other ingredients must be cheap, common pantry or grocery items (rice, beans, pasta, eggs, onion, garlic, tomatoes, potatoes, tortillas, oil, butter, lemon, lime, plain yogurt, cheese, chicken).
+2. If the cook listed foods they have, build the recipes mainly from those plus the herbs. You may assume salt, pepper, cooking oil, and water. Add at most two other cheap, common grocery items per recipe, and only when a recipe truly needs them. If no foods are listed, use cheap, common pantry items (rice, beans, pasta, eggs, onion, garlic, tomatoes, potatoes, tortillas, butter, lemon, lime, plain yogurt, cheese, chicken).
 3. Use only basic equipment: a stove, an oven, a pot, a pan, a knife. No special appliances.
 4. Food safety: meat, poultry, fish, and eggs are always cooked all the way through. Never use raw or runny eggs, raw or rare meat or fish, raw sprouts, unpasteurized milk, juice or cheese, or any alcohol (including wine or wine-based vinegars). Say to wash the herbs and greens before using them.
 5. Herbs are used as food in normal cooking amounts. Never suggest teas, infusions, tinctures, extracts, oils for medicinal use, or remedies.
@@ -44,10 +45,9 @@ Rules — follow every one:
 8. Keep it short: 4-8 ingredients and 3-6 steps per recipe, each step one or two sentences.`;
 
 export function userPrompt(req: RecipeRequest): string {
-  const time =
-    req.time === 'quick'
-      ? 'Every recipe must take 20 minutes or less in total.'
-      : 'Recipes may take up to 60 minutes in total.';
+  // A hard limit: the guard drops any recipe whose minutes exceed it.
+  const time = `Every recipe must take ${req.minutes} minutes or less in total, including prep.`;
+  const plural = req.count === 1 ? 'recipe' : 'recipes';
 
   // Variant changes the ask slightly, so "different ideas" really differs.
   const angle = [
@@ -58,7 +58,10 @@ export function userPrompt(req: RecipeRequest): string {
 
   return [
     `Herbs and greens in the bundle: ${req.herbs.join(', ')}.`,
-    `Write 3 recipes. ${time} ${angle}`,
+    req.pantry.length > 0
+      ? `Other foods the cook has at home: ${req.pantry.map(pantryName).join(', ')}.`
+      : 'The cook did not list any other foods.',
+    `Write exactly ${req.count} ${plural}. ${time} ${angle}`,
     `Write every field in ${LANGUAGE[req.locale]}, except "herbs", which uses the exact ids given above.`,
   ].join('\n');
 }

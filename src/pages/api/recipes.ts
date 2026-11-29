@@ -63,14 +63,13 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
   const cached = await env.RECIPE_CACHE?.get<RecipeResponse>(key, 'json');
   if (cached) return json(cached);
 
-  const quick = req.time === 'quick';
   const result = await generateWithFallback(req, env.GEMINI_API_KEY, env.GEMINI_MODEL || undefined);
 
   if (result.ok && result.recipes) {
     const recipes = result.recipes
-      .map((r) => checkRecipe(r, req.herbs, quick ? 20 : 60))
+      .map((r) => checkRecipe(r, req.herbs, req.minutes))
       .filter((r) => r !== null)
-      .slice(0, 3);
+      .slice(0, req.count);
 
     if (recipes.length > 0) {
       const response: RecipeResponse = { recipes, source: 'ai' };
@@ -84,7 +83,7 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
   console.warn('[recipes] serving kitchen set:', reason);
 
   const fallback: RecipeResponse = {
-    recipes: kitchenRecipes(req.herbs, req.locale, quick),
+    recipes: kitchenRecipes(req.herbs, req.locale, req.minutes, req.count),
     source: 'kitchen',
   };
   const res = json(fallback);
